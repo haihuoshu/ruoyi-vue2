@@ -62,7 +62,7 @@
       v-if="refreshTable"
       v-loading="loading"
       :data="deptList"
-      row-key="deptId"
+      row-key="id"
       :default-expand-all="isExpandAll"
       :tree-props="{children: 'children', hasChildren: 'hasChildren'}"
     >
@@ -77,9 +77,9 @@
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="200">
+      <el-table-column label="创建时间" align="center" prop="createdTime" width="200">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createdTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -172,7 +172,7 @@
 </template>
 
 <script>
-import { listDept, getDept, delDept, addDept, updateDept, updateDeptSort, listDeptExcludeChild } from "@/api/system/dept"
+import { createDept, deleteDept, getDept, listDept, listDeptExclude, updateDept, updateDeptSort } from "@/api/system/dept"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 
@@ -227,7 +227,7 @@ export default {
         ],
         phone: [
           {
-            pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+            pattern: /^1[3|456789][0-9]\d{8}$/,
             message: "请输入正确的手机号码",
             trigger: "blur"
           }
@@ -243,7 +243,7 @@ export default {
     getList() {
       this.loading = true
       listDept(this.queryParams).then(response => {
-        this.deptList = this.handleTree(response.data, "deptId")
+        this.deptList = this.handleTree(response.data, "id")
         // 记录原始排序值
         this.recordOriginalOrders(this.deptList)
         this.loading = false
@@ -255,7 +255,7 @@ export default {
         delete node.children
       }
       return {
-        id: node.deptId,
+        id: node.id,
         label: node.deptName,
         children: node.children
       }
@@ -268,7 +268,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        deptId: undefined,
+        id: undefined,
         parentId: undefined,
         deptName: undefined,
         orderNum: undefined,
@@ -292,12 +292,12 @@ export default {
     handleAdd(row) {
       this.reset()
       if (row != undefined) {
-        this.form.parentId = row.deptId
+        this.form.parentId = row.id
       }
       this.open = true
       this.title = "添加部门"
-      listDept().then(response => {
-        this.deptOptions = this.handleTree(response.data, "deptId")
+      listDept({}).then(response => {
+        this.deptOptions = this.handleTree(response.data, "id")
       })
     },
     /** 展开/折叠操作 */
@@ -311,14 +311,14 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset()
-      getDept(row.deptId).then(response => {
+      getDept(row.id).then(response => {
         this.form = response.data
         this.open = true
         this.title = "修改部门"
-        listDeptExcludeChild(row.deptId).then(response => {
-          this.deptOptions = this.handleTree(response.data, "deptId")
+        listDeptExclude(row.id).then(response => {
+          this.deptOptions = this.handleTree(response.data, "id")
           if (this.deptOptions.length == 0) {
-            const noResultsOptions = { deptId: this.form.parentId, deptName: this.form.parentName, children: [] }
+            const noResultsOptions = { id: this.form.parentId, deptName: this.form.parentName, children: [] }
             this.deptOptions.push(noResultsOptions)
           }
         })
@@ -328,14 +328,14 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.deptId != undefined) {
+          if (this.form.id != undefined) {
             updateDept(this.form).then(() => {
               this.$modal.msgSuccess("修改成功")
               this.open = false
               this.getList()
             })
           } else {
-            addDept(this.form).then(() => {
+            createDept(this.form).then(() => {
               this.$modal.msgSuccess("新增成功")
               this.open = false
               this.getList()
@@ -347,7 +347,7 @@ export default {
     /** 递归记录原始排序 */
     recordOriginalOrders(list) {
       list.forEach(item => {
-        this.originalOrders[item.deptId] = item.orderNum
+        this.originalOrders[item.id] = item.orderNum
         if (item.children && item.children.length) {
           this.recordOriginalOrders(item.children)
         }
@@ -355,12 +355,12 @@ export default {
     },
     /** 保存排序 */
     handleSaveSort() {
-      const changedDeptIds = []
+      const changedids = []
       const changedOrderNums = []
       const collectChanged = (list) => {
         list.forEach(item => {
-          if (String(this.originalOrders[item.deptId]) !== String(item.orderNum)) {
-            changedDeptIds.push(item.deptId)
+          if (String(this.originalOrders[item.id]) !== String(item.orderNum)) {
+            changedids.push(item.id)
             changedOrderNums.push(item.orderNum)
           }
           if (item.children && item.children.length) {
@@ -369,11 +369,11 @@ export default {
         })
       }
       collectChanged(this.deptList)
-      if (changedDeptIds.length === 0) {
+      if (changedids.length === 0) {
         this.$modal.msgWarning("未检测到排序修改")
         return
       }
-      updateDeptSort({ deptIds: changedDeptIds.join(","), orderNums: changedOrderNums.join(",") }).then(() => {
+      updateDeptSort({ ids: changedids.join(","), orderNums: changedOrderNums.join(",") }).then(() => {
         this.$modal.msgSuccess("排序保存成功")
         this.recordOriginalOrders(this.deptList)
       })
@@ -381,7 +381,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       this.$modal.confirm('是否确认删除名称为"' + row.deptName + '"的数据项？').then(function() {
-        return delDept(row.deptId)
+        return deleteDept(row.id)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
