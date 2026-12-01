@@ -1,60 +1,60 @@
 import request from '@/utils/request'
 
-// 查询参数列表
-export function listConfig(query) {
+// 分页查询配置列表
+export function pageConfig(data) {
   return request({
-    url: '/system/config/list',
-    method: 'get',
-    params: query
+    url: '/system/config/page',
+    method: 'post',
+    data,
   })
 }
 
-// 查询参数详细
+// 查询配置信息
 export function getConfig(configId) {
   return request({
-    url: '/system/config/' + configId,
-    method: 'get'
+    url: '/system/config/get/' + configId,
+    method: 'post'
   })
 }
 
-// 根据参数键名查询参数值
-export function getConfigKey(configKey) {
+// 查询配置值
+export function getConfigValue(configKey) {
   return request({
-    url: '/system/config/configKey/' + configKey,
-    method: 'get'
+    url: '/system/config/getValue/' + configKey,
+    method: 'post'
   })
 }
 
-// 新增参数配置
-export function addConfig(data) {
+// 新增配置
+export function createConfig(data) {
   return request({
-    url: '/system/config',
+    url: '/system/config/create',
     method: 'post',
-    data: data
+    data,
   })
 }
 
-// 修改参数配置
+// 修改配置
 export function updateConfig(data) {
   return request({
-    url: '/system/config',
-    method: 'put',
-    data: data
+    url: '/system/config/update',
+    method: 'post',
+    data,
   })
 }
 
-// 删除参数配置
-export function delConfig(configId) {
+// 删除配置
+export function deleteConfig(configId) {
   return request({
-    url: '/system/config/' + configId,
-    method: 'delete'
+    url: '/system/config/delete/' + configId,
+    method: 'post'
   })
 }
 
-// 刷新参数缓存
-export function refreshCache() {
+// 刷新配置缓存
+export function refreshConfigCache() {
   return request({
     url: '/system/config/refreshCache',
-    method: 'delete'
+    method: 'post'
   })
 }
