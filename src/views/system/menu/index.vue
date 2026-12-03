@@ -62,7 +62,7 @@
       v-if="refreshTable"
       v-loading="loading"
       :data="menuList"
-      row-key="menuId"
+      row-key="id"
       :default-expand-all="isExpandAll"
       :tree-props="{children: 'children', hasChildren: 'hasChildren'}"
     >
@@ -317,7 +317,7 @@
 </template>
 
 <script>
-import { listMenu, getMenu, delMenu, addMenu, updateMenu, updateMenuSort } from "@/api/system/menu"
+import { createMenu, deleteMenu, getMenu, listMenu, treeselect, updateMenu, updateMenuSort } from "@/api/system/menu"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 import IconSelect from "@/components/IconSelect"
@@ -349,7 +349,7 @@ export default {
       // 查询参数
       queryParams: {
         menuName: undefined,
-        visible: undefined
+        status: undefined
       },
       // 表单参数
       form: {},
@@ -379,7 +379,7 @@ export default {
     getList() {
       this.loading = true
       listMenu(this.queryParams).then(response => {
-        this.menuList = this.handleTree(response.data, "menuId")
+        this.menuList = this.handleTree(response.data, "id")
         // 记录原始排序值
         this.recordOriginalOrders(this.menuList)
         this.loading = false
@@ -391,18 +391,16 @@ export default {
         delete node.children
       }
       return {
-        id: node.menuId,
-        label: node.menuName,
+        id: node.id,
+        label: node.label,
         children: node.children
       }
     },
     /** 查询菜单下拉树结构 */
     getTreeselect() {
-      listMenu().then(response => {
-        this.menuOptions = []
-        const menu = { menuId: 0, menuName: '主类目', children: [] }
-        menu.children = this.handleTree(response.data, "menuId")
-        this.menuOptions.push(menu)
+      treeselect().then(response => {
+        // 后端 TreeSelect.id 已序列化为字符串，根节点 id 用字符串保持同型
+        this.menuOptions = [{ id: '0', label: '主类目', children: response.data }]
       })
     },
     // 取消按钮
@@ -413,8 +411,8 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        menuId: undefined,
-        parentId: 0,
+        id: undefined,
+        parentId: "0",
         menuName: undefined,
         icon: undefined,
         menuType: "M",
@@ -439,10 +437,10 @@ export default {
     handleAdd(row) {
       this.reset()
       this.getTreeselect()
-      if (row != null && row.menuId) {
-        this.form.parentId = row.menuId
+      if (row != null && row.id) {
+        this.form.parentId = row.id
       } else {
-        this.form.parentId = 0
+        this.form.parentId = "0"
       }
       this.open = true
       this.title = "添加菜单"
@@ -459,7 +457,7 @@ export default {
     handleUpdate(row) {
       this.reset()
       this.getTreeselect()
-      getMenu(row.menuId).then(response => {
+      getMenu(row.id).then(response => {
         this.form = response.data
         this.open = true
         this.title = "修改菜单"
@@ -469,14 +467,14 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.menuId != undefined) {
+          if (this.form.id != undefined) {
             updateMenu(this.form).then(() => {
               this.$modal.msgSuccess("修改成功")
               this.open = false
               this.getList()
             })
           } else {
-            addMenu(this.form).then(() => {
+            createMenu(this.form).then(() => {
               this.$modal.msgSuccess("新增成功")
               this.open = false
               this.getList()
@@ -488,7 +486,7 @@ export default {
     /** 递归记录原始排序 */
     recordOriginalOrders(list) {
       list.forEach(item => {
-        this.originalOrders[item.menuId] = item.orderNum
+        this.originalOrders[item.id] = item.orderNum
         if (item.children && item.children.length) {
           this.recordOriginalOrders(item.children)
         }
@@ -496,13 +494,11 @@ export default {
     },
     /** 保存排序 */
     handleSaveSort() {
-      const changedMenuIds = []
-      const changedOrderNums = []
+      const items = []
       const collectChanged = (list) => {
         list.forEach(item => {
-          if (String(this.originalOrders[item.menuId]) !== String(item.orderNum)) {
-            changedMenuIds.push(item.menuId)
-            changedOrderNums.push(item.orderNum)
+          if (String(this.originalOrders[item.id]) !== String(item.orderNum)) {
+            items.push({ id: item.id, orderNum: item.orderNum })
           }
           if (item.children && item.children.length) {
             collectChanged(item.children)
@@ -510,11 +506,11 @@ export default {
         })
       }
       collectChanged(this.menuList)
-      if (changedMenuIds.length === 0) {
+      if (items.length === 0) {
         this.$modal.msgWarning("未检测到排序修改")
         return
       }
-      updateMenuSort({ menuIds: changedMenuIds.join(","), orderNums: changedOrderNums.join(",") }).then(() => {
+      updateMenuSort({ items }).then(() => {
         this.$modal.msgSuccess("排序保存成功")
         this.recordOriginalOrders(this.menuList)
       })
@@ -522,7 +518,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       this.$modal.confirm('是否确认删除名称为"' + row.menuName + '"的数据项？').then(function() {
-        return delMenu(row.menuId)
+        return deleteMenu(row.id)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")

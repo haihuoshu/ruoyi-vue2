@@ -160,6 +160,10 @@ export default {
       getGenTable(tableId).then(res => {
         this.columns = res.data.rows
         this.info = res.data.info
+        // 菜单树节点 id 已为字符串，父菜单ID归一化保证回显匹配
+        if (this.info.parentMenuId != null) {
+          this.info.parentMenuId = String(this.info.parentMenuId)
+        }
         this.tables = res.data.tables
       })
       /** 查询字典下拉列表 */
@@ -168,7 +172,7 @@ export default {
       })
       /** 查询菜单下拉列表 */
       getMenuTreeselect().then(response => {
-        this.menus = this.handleTree(response.data, "menuId")
+        this.menus = this.handleTree(response.data, "id")
       })
     }
   },

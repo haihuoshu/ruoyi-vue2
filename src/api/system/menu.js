@@ -1,19 +1,19 @@
 import request from '@/utils/request'
 
 // 查询菜单列表
-export function listMenu(query) {
+export function listMenu(data) {
   return request({
     url: '/system/menu/list',
-    method: 'get',
-    params: query
+    method: 'post',
+    data: data || {},
   })
 }
 
 // 查询菜单详细
 export function getMenu(menuId) {
   return request({
-    url: '/system/menu/' + menuId,
-    method: 'get'
+    url: '/system/menu/get/' + menuId,
+    method: 'post'
   })
 }
 
@@ -35,20 +35,20 @@ export function roleMenuTreeselect(roleId) {
 }
 
 // 新增菜单
-export function addMenu(data) {
+export function createMenu(data) {
   return request({
-    url: '/system/menu',
+    url: '/system/menu/create',
     method: 'post',
-    data: data
+    data,
   })
 }
 
 // 修改菜单
 export function updateMenu(data) {
   return request({
-    url: '/system/menu',
-    method: 'put',
-    data: data
+    url: '/system/menu/update',
+    method: 'post',
+    data,
   })
 }
 
@@ -56,15 +56,15 @@ export function updateMenu(data) {
 export function updateMenuSort(data) {
   return request({
     url: '/system/menu/updateSort',
-    method: 'put',
-    data: data
+    method: 'post',
+    data,
   })
 }
 
 // 删除菜单
-export function delMenu(menuId) {
+export function deleteMenu(menuId) {
   return request({
-    url: '/system/menu/' + menuId,
-    method: 'delete'
+    url: '/system/menu/delete/' + menuId,
+    method: 'post'
   })
 }
