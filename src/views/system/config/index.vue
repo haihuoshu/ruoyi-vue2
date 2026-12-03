@@ -244,10 +244,19 @@ export default {
     this.getList()
   },
   methods: {
+    /** 构造查询参数（日期范围显式传 startDate/endDate） */
+    buildQuery() {
+      const query = { ...this.queryParams }
+      if (this.dateRange && this.dateRange.length === 2) {
+        query.startDate = this.dateRange[0]
+        query.endDate = this.dateRange[1]
+      }
+      return query
+    },
     /** 查询参数列表 */
     getList() {
       this.loading = true
-      pageConfig(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
+      pageConfig(this.buildQuery()).then(response => {
         this.configList = response.data
           this.total = response.total
           this.loading = false
@@ -337,9 +346,10 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('system/config/export', {
-        ...this.queryParams
-      }, `config_${new Date().getTime()}.xlsx`)
+      this.download('system/config/export', this.buildQuery(), `config_${new Date().getTime()}.xlsx`, {
+        transformRequest: [(data) => JSON.stringify(data)],
+        headers: { 'Content-Type': 'application/json' }
+      })
     },
     /** 刷新缓存按钮操作 */
     handleRefreshCache() {
