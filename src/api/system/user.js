@@ -1,72 +1,79 @@
 import request from '@/utils/request'
-import { parseStrEmpty } from "@/utils/ruoyi"
 
-// 查询用户列表
-export function listUser(query) {
+// 分页查询用户列表
+export function pageUser(data) {
   return request({
-    url: '/system/user/list',
-    method: 'get',
-    params: query
+    url: '/system/user/page',
+    method: 'post',
+    data,
   })
 }
 
-// 查询用户详细
+// 查询用户详细（含岗位/角色回显与选择框数据）
 export function getUser(userId) {
   return request({
-    url: '/system/user/' + parseStrEmpty(userId),
-    method: 'get'
+    url: '/system/user/get/' + userId,
+    method: 'post'
+  })
+}
+
+// 获取新增表单初始数据（岗位/角色选择框）
+export function getUserInitData() {
+  return request({
+    url: '/system/user/get',
+    method: 'post'
   })
 }
 
 // 新增用户
-export function addUser(data) {
+export function createUser(data) {
   return request({
-    url: '/system/user',
+    url: '/system/user/create',
     method: 'post',
-    data: data
+    data,
   })
 }
 
 // 修改用户
 export function updateUser(data) {
   return request({
-    url: '/system/user',
-    method: 'put',
-    data: data
+    url: '/system/user/update',
+    method: 'post',
+    data,
   })
 }
 
 // 删除用户
-export function delUser(userId) {
+export function deleteUser(userIds) {
   return request({
-    url: '/system/user/' + userId,
-    method: 'delete'
+    url: '/system/user/delete/' + userIds,
+    method: 'post'
   })
 }
 
 // 用户密码重置
 export function resetUserPwd(userId, password) {
   const data = {
-    userId,
+    id: userId,
     password
   }
   return request({
     url: '/system/user/resetPwd',
-    method: 'put',
-    data: data
+    method: 'post',
+    data,
   })
 }
 
 // 用户状态修改
 export function changeUserStatus(userId, status) {
   const data = {
-    userId,
+    id: userId,
     status
   }
   return request({
     url: '/system/user/changeStatus',
-    method: 'put',
-    data: data
+    method: 'post',
+    data,
   })
 }
 
@@ -114,7 +121,7 @@ export function uploadAvatar(data) {
 export function getAuthRole(userId) {
   return request({
     url: '/system/user/authRole/' + userId,
-    method: 'get'
+    method: 'post'
   })
 }
 
@@ -122,15 +129,16 @@ export function getAuthRole(userId) {
 export function updateAuthRole(data) {
   return request({
     url: '/system/user/authRole',
-    method: 'put',
-    params: data
+    method: 'post',
+    data,
   })
 }
 
 // 查询部门下拉树结构
-export function deptTreeSelect() {
+export function deptTreeSelect(data) {
   return request({
     url: '/system/user/deptTree',
-    method: 'get'
+    method: 'post',
+    data: data || {}
   })
 }

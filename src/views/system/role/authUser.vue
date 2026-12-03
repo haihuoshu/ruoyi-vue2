@@ -70,9 +70,9 @@
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" prop="createdTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createdTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -91,7 +91,7 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
+      :page.sync="queryParams.pageNumber"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
@@ -123,7 +123,7 @@ export default {
       userList: [],
       // 查询参数
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
         roleId: undefined,
         userName: undefined,
@@ -143,7 +143,7 @@ export default {
     getList() {
       this.loading = true
       allocatedUserList(this.queryParams).then(response => {
-          this.userList = response.rows
+        this.userList = response.data
           this.total = response.total
           this.loading = false
         }
@@ -156,7 +156,7 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     /** 重置按钮操作 */
@@ -166,7 +166,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.userIds = selection.map(item => item.userId)
+      this.userIds = selection.map(item => item.id)
       this.multiple = !selection.length
     },
     /** 打开授权用户表弹窗 */
@@ -177,7 +177,7 @@ export default {
     cancelAuthUser(row) {
       const roleId = this.queryParams.roleId
       this.$modal.confirm('确认要取消该用户"' + row.userName + '"角色吗？').then(function() {
-        return authUserCancel({ userId: row.userId, roleId: roleId })
+        return authUserCancel({ roleId: roleId, userIds: [row.id] })
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("取消授权成功")
@@ -186,7 +186,7 @@ export default {
     /** 批量取消授权按钮操作 */
     cancelAuthUserAll() {
       const roleId = this.queryParams.roleId
-      const userIds = this.userIds.join(",")
+      const userIds = this.userIds
       this.$modal.confirm('是否取消选中用户授权数据项？').then(function() {
         return authUserCancelAll({ roleId: roleId, userIds: userIds })
       }).then(() => {

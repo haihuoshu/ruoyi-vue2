@@ -65,21 +65,21 @@ export function delRole(roleId) {
   })
 }
 
-// 查询角色已授权用户列表
-export function allocatedUserList(query) {
+// 分页查询角色已授权用户列表
+export function allocatedUserList(data) {
   return request({
     url: '/system/role/authUser/allocatedList',
-    method: 'get',
-    params: query
+    method: 'post',
+    data,
   })
 }
 
-// 查询角色未授权用户列表
-export function unallocatedUserList(query) {
+// 分页查询角色未授权用户列表
+export function unallocatedUserList(data) {
   return request({
     url: '/system/role/authUser/unallocatedList',
-    method: 'get',
-    params: query
+    method: 'post',
+    data,
   })
 }
 
@@ -87,8 +87,8 @@ export function unallocatedUserList(query) {
 export function authUserCancel(data) {
   return request({
     url: '/system/role/authUser/cancel',
-    method: 'put',
-    data: data
+    method: 'post',
+    data,
   })
 }
 
@@ -96,8 +96,8 @@ export function authUserCancel(data) {
 export function authUserCancelAll(data) {
   return request({
     url: '/system/role/authUser/cancelAll',
-    method: 'put',
-    params: data
+    method: 'post',
+    data,
   })
 }
 
@@ -105,8 +105,8 @@ export function authUserCancelAll(data) {
 export function authUserSelectAll(data) {
   return request({
     url: '/system/role/authUser/selectAll',
-    method: 'put',
-    params: data
+    method: 'post',
+    data,
   })
 }
 

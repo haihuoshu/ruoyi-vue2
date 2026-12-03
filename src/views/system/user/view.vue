@@ -13,7 +13,7 @@
         <el-col :span="12">
           <div class="info-item">
             <label class="info-label">归属部门：</label>
-            <span class="info-value plaintext">{{ (info.dept && info.dept.deptName) }}</span>
+            <span class="info-value plaintext">{{ info.deptName }}</span>
           </div>
         </el-col>
       </el-row>
@@ -74,42 +74,22 @@
       <el-row :gutter="20" class="mb8">
         <el-col :span="12">
           <div class="info-item">
-            <label class="info-label">创建者：</label>
-            <span class="info-value plaintext">{{ info.createBy }}</span>
-          </div>
-        </el-col>
-        <el-col :span="12">
-          <div class="info-item">
             <label class="info-label">创建时间：</label>
-            <span class="info-value plaintext">{{ info.createTime }}</span>
+            <span class="info-value plaintext">{{ parseTime(info.createdTime) }}</span>
           </div>
         </el-col>
-      </el-row>
-      <el-row :gutter="20" class="mb8">
-        <el-col :span="12">
-          <div class="info-item">
-            <label class="info-label">更新者：</label>
-            <span class="info-value plaintext">{{ info.updateBy }}</span>
-          </div>
-        </el-col>
-        <el-col :span="12">
-          <div class="info-item">
-            <label class="info-label">更新时间：</label>
-            <span class="info-value plaintext">{{ info.updateTime }}</span>
-          </div>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20" class="mb8">
         <el-col :span="12">
           <div class="info-item">
             <label class="info-label">最后登录IP：</label>
             <span class="info-value plaintext">{{ info.loginIp }}</span>
           </div>
         </el-col>
+      </el-row>
+      <el-row :gutter="20" class="mb8">
         <el-col :span="12">
           <div class="info-item">
             <label class="info-label">最后登录时间：</label>
-            <span class="info-value plaintext">{{ info.loginDate }}</span>
+            <span class="info-value plaintext">{{ parseTime(info.loginDate) }}</span>
           </div>
         </el-col>
       </el-row>
@@ -147,12 +127,12 @@ export default {
     postNames() {
       if (!this.postOptions.length) return ''
       const ids = this.info.postIds || []
-      return this.postOptions.filter(p => ids.includes(p.postId)).map(p => p.postName).join('、') || ''
+      return this.postOptions.filter(p => ids.includes(p.id)).map(p => p.postName).join('、') || ''
     },
     roleNames() {
       if (!this.roleOptions.length) return ''
       const ids = this.info.roleIds || []
-      return this.roleOptions.filter(r => ids.includes(r.roleId)).map(r => r.roleName).join('、') || ''
+      return this.roleOptions.filter(r => ids.includes(r.id)).map(r => r.roleName).join('、') || ''
     }
   },
   methods: {
@@ -160,11 +140,12 @@ export default {
       this.visible = true
       this.loading = true
       getUser(userId).then(res => {
-        this.info = res.data || {}
-        this.postOptions = res.posts || []
-        this.roleOptions = res.roles || []
-        this.info.postIds = res.postIds || []
-        this.info.roleIds = res.roleIds || []
+        const data = res.data || {}
+        this.info = data.user || {}
+        this.postOptions = data.posts || []
+        this.roleOptions = data.roles || []
+        this.info.postIds = (data.postIds || []).map(String)
+        this.info.roleIds = (data.roleIds || []).map(String)
       }).finally(() => {
         this.loading = false
       })

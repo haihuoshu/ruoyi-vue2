@@ -35,16 +35,16 @@
             <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/>
           </template>
         </el-table-column>
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <el-table-column label="创建时间" align="center" prop="createdTime" width="180">
           <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.createTime) }}</span>
+            <span>{{ parseTime(scope.row.createdTime) }}</span>
           </template>
         </el-table-column>
       </el-table>
       <pagination
         v-show="total>0"
         :total="total"
-        :page.sync="queryParams.pageNum"
+        :page.sync="queryParams.pageNumber"
         :limit.sync="queryParams.pageSize"
         @pagination="getList"
       />
@@ -57,7 +57,8 @@
 </template>
 
 <script>
-import { unallocatedUserList, authUserSelectAll } from "@/api/system/role"
+import { authUserSelectAll, unallocatedUserList } from "@/api/system/role"
+
 export default {
   dicts: ['sys_normal_disable'],
   props: {
@@ -78,7 +79,7 @@ export default {
       userList: [],
       // 查询参数
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
         roleId: undefined,
         userName: undefined,
@@ -98,18 +99,18 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.userIds = selection.map(item => item.userId)
+      this.userIds = selection.map(item => item.id)
     },
     // 查询表数据
     getList() {
       unallocatedUserList(this.queryParams).then(res => {
-        this.userList = res.rows
+        this.userList = res.data
         this.total = res.total
       })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     /** 重置按钮操作 */
@@ -120,16 +121,16 @@ export default {
     /** 选择授权用户操作 */
     handleSelectUser() {
       const roleId = this.queryParams.roleId
-      const userIds = this.userIds.join(",")
-      if (userIds == "") {
+      const userIds = this.userIds
+      if (!userIds.length) {
         this.$modal.msgError("请选择要分配的用户")
         return
       }
-      authUserSelectAll({ roleId: roleId, userIds: userIds }).then(res => {
-        this.$modal.msgSuccess(res.msg)
+      authUserSelectAll({ roleId: roleId, userIds: userIds }).then(() => {
+        this.$modal.msgSuccess("授权成功")
         this.visible = false
         this.$emit("ok")
-      }) 
+      })
     }
   }
 }
