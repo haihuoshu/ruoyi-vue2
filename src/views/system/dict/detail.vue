@@ -30,7 +30,7 @@
             </div>
           </el-col>
         </el-row>
-        <div v-for="item in dataList" :key="item.dictCode" class="dict-item">
+        <div v-for="item in dataList" :key="item.id" class="dict-item">
           <div class="dict-cell">
             <div class="dict-cell-key">标签</div>
             <div class="dict-cell-val">
@@ -57,7 +57,7 @@
 </template>
 
 <script>
-import { listData } from '@/api/system/dict/data'
+import { pageDict } from '@/api/system/dict'
 
 export default {
   props: {
@@ -97,11 +97,12 @@ export default {
   },
   methods: {
     loadData() {
-      if (!this.row || !this.row.dictType) return
+      if (!this.row || !this.row.id) return
       this.loading = true
       this.dataList = []
-      listData({ dictType: this.row.dictType, pageSize: 100, pageNum: 1 }).then(response => {
-        this.dataList = response.rows || []
+      // 按类型节点ID查询其下字典数据节点
+      pageDict({ parentId: this.row.id, pageSize: 100, pageNumber: 1 }).then(response => {
+        this.dataList = response.data || []
       }).catch(() => {}).finally(() => {
         this.loading = false
       })

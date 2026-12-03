@@ -16,7 +16,7 @@ import { download } from '@/utils/request'
 
 import './assets/icons' // icon
 import './permission' // permission control
-import { getDicts } from "@/api/system/dict/data"
+import { getDicts } from "@/api/system/dict"
 import { getConfigValue } from "@/api/system/config"
 import { addDateRange, handleTree, parseTime, resetForm, selectDictLabel, selectDictLabels } from "@/utils/ruoyi"
 // 分页组件

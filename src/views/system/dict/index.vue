@@ -109,7 +109,7 @@
 
     <el-table v-loading="loading" :data="typeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="字典编号" align="center" prop="dictId" />
+      <el-table-column label="字典编号" align="center" prop="id" />
       <el-table-column label="字典名称" align="center" prop="dictName" :show-overflow-tooltip="true" />
       <el-table-column label="字典类型" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
@@ -122,9 +122,9 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" prop="createdTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createdTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -157,7 +157,7 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
+      :page.sync="queryParams.pageNumber"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
@@ -202,7 +202,7 @@
 
 <script>
 import DictDataDrawer from './detail'
-import { listType, getType, delType, addType, updateType, refreshCache } from "@/api/system/dict/type"
+import { createDict, deleteDict, getDict, pageDict, refreshCache, updateDict } from "@/api/system/dict"
 
 export default {
   name: "Dict",
@@ -236,8 +236,9 @@ export default {
       dateRange: [],
       // 查询参数
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
+        parentId: 0,
         dictName: undefined,
         dictType: undefined,
         status: undefined
@@ -259,11 +260,20 @@ export default {
     this.getList()
   },
   methods: {
+    /** 构造查询参数（日期范围显式传 startDate/endDate） */
+    buildQuery() {
+      const query = { ...this.queryParams }
+      if (this.dateRange && this.dateRange.length === 2) {
+        query.startDate = this.dateRange[0]
+        query.endDate = this.dateRange[1]
+      }
+      return query
+    },
     /** 查询字典类型列表 */
     getList() {
       this.loading = true
-      listType(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.typeList = response.rows
+      pageDict(this.buildQuery()).then(response => {
+        this.typeList = response.data
           this.total = response.total
           this.loading = false
         }
@@ -277,7 +287,8 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        dictId: undefined,
+        id: undefined,
+        parentId: 0,
         dictName: undefined,
         dictType: undefined,
         status: "0",
@@ -287,7 +298,7 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     /** 重置按钮操作 */
@@ -304,7 +315,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.dictId)
+      this.ids = selection.map(item => item.id)
       this.single = selection.length != 1
       this.multiple = !selection.length
     },
@@ -315,13 +326,13 @@ export default {
     },
     /** 字典数据列表页面 */
     handleDataList(row) {
-      this.$tab.openPage("字典数据", '/system/dict-data/index/' + row.dictId)
+      this.$tab.openPage("字典数据", '/system/dict-data/index/' + row.id)
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset()
-      const dictId = row.dictId || this.ids
-      getType(dictId).then(response => {
+      const dictId = row.id || this.ids
+      getDict(dictId).then(response => {
         this.form = response.data
         this.open = true
         this.title = "修改字典类型"
@@ -331,14 +342,14 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.dictId != undefined) {
-            updateType(this.form).then(() => {
+          if (this.form.id != undefined) {
+            updateDict(this.form).then(() => {
               this.$modal.msgSuccess("修改成功")
               this.open = false
               this.getList()
             })
           } else {
-            addType(this.form).then(() => {
+            createDict(this.form).then(() => {
               this.$modal.msgSuccess("新增成功")
               this.open = false
               this.getList()
@@ -349,9 +360,9 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const dictIds = row.dictId || this.ids
+      const dictIds = row.id || this.ids
       this.$modal.confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？').then(function() {
-        return delType(dictIds)
+        return deleteDict(dictIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
@@ -359,9 +370,10 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('system/dict/type/export', {
-        ...this.queryParams
-      }, `type_${new Date().getTime()}.xlsx`)
+      this.download('system/dict/export', this.buildQuery(), `dict_${new Date().getTime()}.xlsx`, {
+        transformRequest: [(data) => JSON.stringify(data)],
+        headers: { 'Content-Type': 'application/json' }
+      })
     },
     /** 刷新缓存按钮操作 */
     handleRefreshCache() {
