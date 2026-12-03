@@ -1,37 +1,37 @@
 import request from '@/utils/request'
 
-// 查询角色列表
-export function listRole(query) {
+// 分页查询角色列表
+export function pageRole(data) {
   return request({
-    url: '/system/role/list',
-    method: 'get',
-    params: query
+    url: '/system/role/page',
+    method: 'post',
+    data,
   })
 }
 
 // 查询角色详细
 export function getRole(roleId) {
   return request({
-    url: '/system/role/' + roleId,
-    method: 'get'
+    url: '/system/role/get/' + roleId,
+    method: 'post'
   })
 }
 
 // 新增角色
-export function addRole(data) {
+export function createRole(data) {
   return request({
-    url: '/system/role',
+    url: '/system/role/create',
     method: 'post',
-    data: data
+    data,
   })
 }
 
 // 修改角色
 export function updateRole(data) {
   return request({
-    url: '/system/role',
-    method: 'put',
-    data: data
+    url: '/system/role/update',
+    method: 'post',
+    data,
   })
 }
 
@@ -39,29 +39,29 @@ export function updateRole(data) {
 export function dataScope(data) {
   return request({
     url: '/system/role/dataScope',
-    method: 'put',
-    data: data
+    method: 'post',
+    data,
   })
 }
 
 // 角色状态修改
-export function changeRoleStatus(roleId, status) {
+export function changeRoleStatus(id, status) {
   const data = {
-    roleId,
+    id,
     status
   }
   return request({
     url: '/system/role/changeStatus',
-    method: 'put',
-    data: data
+    method: 'post',
+    data,
   })
 }
 
 // 删除角色
-export function delRole(roleId) {
+export function deleteRole(roleIds) {
   return request({
-    url: '/system/role/' + roleId,
-    method: 'delete'
+    url: '/system/role/delete/' + roleIds,
+    method: 'post'
   })
 }
 
@@ -114,6 +114,6 @@ export function authUserSelectAll(data) {
 export function deptTreeSelect(roleId) {
   return request({
     url: '/system/role/deptTree/' + roleId,
-    method: 'get'
+    method: 'post'
   })
 }

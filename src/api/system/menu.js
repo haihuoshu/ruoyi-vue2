@@ -18,10 +18,11 @@ export function getMenu(menuId) {
 }
 
 // 查询菜单下拉树结构
-export function treeselect() {
+export function treeselect(data) {
   return request({
     url: '/system/menu/treeselect',
-    method: 'get'
+    method: 'post',
+    data: data || {},
   })
 }
 
@@ -29,7 +30,7 @@ export function treeselect() {
 export function roleMenuTreeselect(roleId) {
   return request({
     url: '/system/menu/roleMenuTreeselect/' + roleId,
-    method: 'get'
+    method: 'post'
   })
 }
 
