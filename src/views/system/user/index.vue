@@ -296,18 +296,9 @@ export default {
     /** 查询部门下拉树结构 */
     getDeptTree() {
       deptTreeSelect().then(response => {
-        this.deptOptions = this.normalizeTreeIds(response.data)
+        // 后端 TreeSelect.id 已序列化为字符串，与用户Vo的deptId类型一致
+        this.deptOptions = response.data
         this.enabledDeptOptions = this.filterDisabledDept(JSON.parse(JSON.stringify(this.deptOptions)))
-      })
-    },
-    // 统一树节点ID为字符串，与用户Vo的deptId保持一致
-    normalizeTreeIds(tree) {
-      return (tree || []).map(node => {
-        node.id = String(node.id)
-        if (node.children && node.children.length) {
-          node.children = this.normalizeTreeIds(node.children)
-        }
-        return node
       })
     },
     // 过滤禁用的部门
@@ -414,8 +405,8 @@ export default {
         this.form = data.user
         this.postOptions = data.posts
         this.roleOptions = data.roles
-        this.$set(this.form, "postIds", (data.postIds || []).map(String))
-        this.$set(this.form, "roleIds", (data.roleIds || []).map(String))
+        this.$set(this.form, "postIds", data.postIds || [])
+        this.$set(this.form, "roleIds", data.roleIds || [])
         this.open = true
         this.title = "修改用户"
         this.form.password = ""

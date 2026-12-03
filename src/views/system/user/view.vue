@@ -144,8 +144,9 @@ export default {
         this.info = data.user || {}
         this.postOptions = data.posts || []
         this.roleOptions = data.roles || []
-        this.info.postIds = (data.postIds || []).map(String)
-        this.info.roleIds = (data.roleIds || []).map(String)
+        // 后端 postIds/roleIds 已序列化为字符串，可直接与 Vo 字符串 id 匹配
+        this.info.postIds = data.postIds || []
+        this.info.roleIds = data.roleIds || []
       }).finally(() => {
         this.loading = false
       })
