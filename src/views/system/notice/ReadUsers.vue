@@ -61,9 +61,9 @@ export default {
   },
   methods: {
     open(row) {
-      this.noticeId = row.noticeId
+      this.noticeId = row.id
       this.noticeTitle = row.noticeTitle
-      this.queryParams.noticeId = row.noticeId
+      this.queryParams.noticeId = row.id
       this.queryParams.searchValue = undefined
       this.queryParams.pageNum = 1
       this.visible = true
@@ -72,7 +72,7 @@ export default {
     getList() {
       this.loading = true
       listNoticeReadUsers(this.queryParams).then(res => {
-        this.userList = res.rows
+        this.userList = res.data
         this.total = res.total
       }).finally(() => {
         this.loading = false

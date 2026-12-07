@@ -23,11 +23,11 @@
         <div class="notice-meta">
           <span class="meta-item">
             <i class="el-icon-user"></i>
-            <span>{{ detail.createBy || '—' }}</span>
+            <span>{{ detail.createdBy || '—' }}</span>
           </span>
           <span class="meta-item">
             <i class="el-icon-time"></i>
-            <span>{{ detail.createTime || '—' }}</span>
+            <span>{{ detail.createdTime || '—' }}</span>
           </span>
           <span class="meta-item">
             <span :class="['status-dot', isStatusNormal ? 'status-ok' : 'status-off']"></span>
@@ -79,7 +79,7 @@ export default {
       let id = null
       let preset = null
       if (payload != null && typeof payload === 'object') {
-        id = payload.noticeId
+        id = payload.id
         if (payload.noticeContent != null) {
           preset = payload
         }

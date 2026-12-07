@@ -8,12 +8,12 @@
       <div v-if="noticeLoading" class="notice-loading"><i class="el-icon-loading"></i> 加载中...</div>
       <div v-else-if="noticeList.length === 0" class="notice-empty"><i class="el-icon-inbox"></i><br>暂无公告</div>
       <div v-else>
-        <div v-for="item in noticeList" :key="item.noticeId" class="notice-item" :class="{ 'is-read': item.isRead }" @click="previewNotice(item)">
+        <div v-for="item in noticeList" :key="item.id" class="notice-item" :class="{ 'is-read': item.isRead }" @click="previewNotice(item)">
           <el-tag size="mini" :type="item.noticeType === '1' ? 'warning' : 'success'" class="notice-tag">
             {{ item.noticeType === '1' ? '通知' : '公告' }}
           </el-tag>
           <span class="notice-item-title">{{ item.noticeTitle }}</span>
-          <span class="notice-item-date">{{ item.createTime }}</span>
+          <span class="notice-item-date">{{ item.createdTime }}</span>
         </div>
       </div>
     </el-popover>
@@ -79,17 +79,18 @@ export default {
     // 预览公告详情
     previewNotice(item) {
       if (!item.isRead) {
-        markNoticeRead(item.noticeId).catch(() => {})
+        markNoticeRead(item.id).catch(() => {
+        })
         item.isRead = true
         const idx = this.noticeList.indexOf(item)
         if (idx !== -1) this.$set(this.noticeList, idx, { ...item, isRead: true })
         this.unreadCount = Math.max(0, this.unreadCount - 1)
       }
-      this.$refs.noticeViewRef.open(item.noticeId)
+      this.$refs.noticeViewRef.open(item.id)
     },
     // 全部已读
     markAllRead() {
-      const ids = this.noticeList.map(n => n.noticeId).join(',')
+      const ids = this.noticeList.map(n => n.id).join(',')
       if (!ids) return
       markNoticeReadAll(ids).catch(() => {})
       this.noticeList = this.noticeList.map(n => ({ ...n, isRead: true }))
