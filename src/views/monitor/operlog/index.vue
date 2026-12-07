@@ -62,12 +62,11 @@
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          :default-time="['00:00:00', '23:59:59']"
           :editable="false"
         ></el-date-picker>
       </el-form-item>
@@ -114,7 +113,7 @@
 
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="50" align="center" />
-      <el-table-column label="日志编号" align="center" prop="operId" />
+      <el-table-column label="日志编号" align="center" prop="id" />
       <el-table-column label="系统模块" align="center" prop="title" :show-overflow-tooltip="true" />
       <el-table-column label="操作类型" align="center" prop="businessType">
         <template slot-scope="scope">
@@ -155,7 +154,7 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
+      :page.sync="queryParams.pageNumber"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
@@ -166,7 +165,7 @@
 
 <script>
 import OperlogDetail from './detail'
-import { list, delOperlog, cleanOperlog } from "@/api/monitor/operlog"
+import { cleanOperlog, deleteOperlog, pageOperlog } from "@/api/monitor/operlog"
 
 export default {
   name: "Operlog",
@@ -197,7 +196,7 @@ export default {
       form: {},
       // 查询参数
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
         operIp: undefined,
         title: undefined,
@@ -211,11 +210,20 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询登录日志 */
+    /** 构造查询参数（日期范围显式传 startDate/endDate，格式 yyyy-MM-dd） */
+    buildQuery() {
+      const query = { ...this.queryParams }
+      if (this.dateRange && this.dateRange.length === 2) {
+        query.startDate = this.dateRange[0]
+        query.endDate = this.dateRange[1]
+      }
+      return query
+    },
+    /** 查询操作日志 */
     getList() {
       this.loading = true
-      list(this.addDateRange(this.queryParams, this.dateRange)).then( response => {
-          this.list = response.rows
+      pageOperlog(this.buildQuery()).then(response => {
+        this.list = response.data
           this.total = response.total
           this.loading = false
         }
@@ -228,19 +236,19 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
       this.dateRange = []
       this.resetForm("queryForm")
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
     },
     /** 多选框选中数据 */
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.operId)
+      this.ids = selection.map(item => item.id)
       this.multiple = !selection.length
     },
     /** 排序触发事件 */
@@ -251,9 +259,9 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const operIds = row.operId || this.ids
+      const operIds = row.id || this.ids
       this.$modal.confirm('是否确认删除日志编号为"' + operIds + '"的数据项？').then(function() {
-        return delOperlog(operIds)
+        return deleteOperlog(operIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
@@ -270,9 +278,10 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('monitor/operlog/export', {
-        ...this.queryParams
-      }, `operlog_${new Date().getTime()}.xlsx`)
+      this.download('monitor/operlog/export', this.buildQuery(), `operlog_${new Date().getTime()}.xlsx`, {
+        transformRequest: [(data) => JSON.stringify(data)],
+        headers: { 'Content-Type': 'application/json' }
+      })
     }
   }
 }
