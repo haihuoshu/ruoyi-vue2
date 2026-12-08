@@ -4,15 +4,15 @@ import request from '@/utils/request'
 export function list(query) {
   return request({
     url: '/monitor/online/list',
-    method: 'get',
-    params: query
+    method: 'post',
+    data: query || {}
   })
 }
 
 // 强退用户
 export function forceLogout(tokenId) {
   return request({
-    url: '/monitor/online/' + tokenId,
-    method: 'delete'
+    url: '/monitor/online/forceLogout/' + tokenId,
+    method: 'post'
   })
 }

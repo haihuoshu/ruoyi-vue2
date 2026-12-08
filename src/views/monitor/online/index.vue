@@ -63,7 +63,7 @@
 </template>
 
 <script>
-import { list, forceLogout } from "@/api/monitor/online"
+import { forceLogout, list } from "@/api/monitor/online"
 
 export default {
   name: "Online",
@@ -92,7 +92,7 @@ export default {
     getList() {
       this.loading = true
       list(this.queryParams).then(response => {
-        this.list = response.rows
+        this.list = response.data
         this.total = response.total
         this.loading = false
       })
