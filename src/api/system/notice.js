@@ -43,11 +43,11 @@ export function deleteNotice(noticeIds) {
   })
 }
 
-// 首页顶部公告列表（带已读状态）
+// 首页顶部公告列表（带已读状态），data = { list, unreadCount }
 export function listNoticeTop() {
   return request({
     url: '/system/notice/listTop',
-    method: 'get'
+    method: 'post'
   })
 }
 
@@ -69,11 +69,11 @@ export function markNoticeReadAll(ids) {
   })
 }
 
-// 查询公告已读用户列表
-export function listNoticeReadUsers(query) {
+// 分页查询公告已读用户列表
+export function listNoticeReadUsers(data) {
   return request({
     url: '/system/notice/readUsers/list',
-    method: 'get',
-    params: query
+    method: 'post',
+    data,
   })
 }

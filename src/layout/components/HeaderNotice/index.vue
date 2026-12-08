@@ -70,8 +70,9 @@ export default {
     loadNoticeTop() {
       this.noticeLoading = true
       listNoticeTop().then(res => {
-        this.noticeList = res.data || []
-        this.unreadCount = res.unreadCount !== undefined ? res.unreadCount : this.noticeList.filter(n => !n.isRead).length
+        const data = res.data || {}
+        this.noticeList = data.list || []
+        this.unreadCount = data.unreadCount !== undefined ? data.unreadCount : this.noticeList.filter(n => !n.isRead).length
       }).finally(() => {
         this.noticeLoading = false
       })

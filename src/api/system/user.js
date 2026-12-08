@@ -80,17 +80,17 @@ export function changeUserStatus(userId, status) {
 // 查询用户个人信息
 export function getUserProfile() {
   return request({
-    url: '/system/user/profile',
-    method: 'get'
+    url: '/system/user/profile/get',
+    method: 'post'
   })
 }
 
 // 修改用户个人信息
 export function updateUserProfile(data) {
   return request({
-    url: '/system/user/profile',
-    method: 'put',
-    data: data
+    url: '/system/user/profile/update',
+    method: 'post',
+    data,
   })
 }
 
@@ -102,8 +102,8 @@ export function updateUserPwd(oldPassword, newPassword) {
   }
   return request({
     url: '/system/user/profile/updatePwd',
-    method: 'put',
-    data: data
+    method: 'post',
+    data,
   })
 }
 
@@ -112,7 +112,7 @@ export function uploadAvatar(data) {
   return request({
     url: '/system/user/profile/avatar',
     method: 'post',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: { 'Content-Type': 'multipart/form-data' },
     data: data
   })
 }

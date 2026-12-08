@@ -34,7 +34,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" style="padding: 6px 0px;"/>
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNumber" :limit.sync="queryParams.pageSize" @pagination="getList" style="padding: 6px 0px;" />
   </el-dialog>
 </template>
 
@@ -52,7 +52,7 @@ export default {
       total: 0,
       userList: [],
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
         noticeId: undefined,
         searchValue: undefined
@@ -65,7 +65,7 @@ export default {
       this.noticeTitle = row.noticeTitle
       this.queryParams.noticeId = row.id
       this.queryParams.searchValue = undefined
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.visible = true
       this.getList()
     },
@@ -79,7 +79,7 @@ export default {
       })
     },
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     resetQuery() {
