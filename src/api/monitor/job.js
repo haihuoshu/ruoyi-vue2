@@ -1,71 +1,70 @@
 import request from '@/utils/request'
 
-// 查询定时任务调度列表
-export function listJob(query) {
+// 分页查询定时任务调度列表
+export function pageJob(data) {
   return request({
-    url: '/monitor/job/list',
-    method: 'get',
-    params: query
+    url: '/monitor/job/page',
+    method: 'post',
+    data,
   })
 }
 
 // 查询定时任务调度详细
 export function getJob(jobId) {
   return request({
-    url: '/monitor/job/' + jobId,
-    method: 'get'
+    url: '/monitor/job/get/' + jobId,
+    method: 'post'
   })
 }
 
 // 新增定时任务调度
-export function addJob(data) {
+export function createJob(data) {
   return request({
-    url: '/monitor/job',
+    url: '/monitor/job/create',
     method: 'post',
-    data: data
+    data,
   })
 }
 
 // 修改定时任务调度
 export function updateJob(data) {
   return request({
-    url: '/monitor/job',
-    method: 'put',
-    data: data
+    url: '/monitor/job/update',
+    method: 'post',
+    data,
   })
 }
 
-// 删除定时任务调度
-export function delJob(jobId) {
+// 删除定时任务调度（jobIds 支持数组或逗号分隔字符串）
+export function deleteJob(jobIds) {
   return request({
-    url: '/monitor/job/' + jobId,
-    method: 'delete'
+    url: '/monitor/job/delete/' + jobIds,
+    method: 'post'
   })
 }
 
 // 任务状态修改
-export function changeJobStatus(jobId, status) {
+export function changeJobStatus(id, status) {
   const data = {
-    jobId,
+    id,
     status
   }
   return request({
     url: '/monitor/job/changeStatus',
-    method: 'put',
-    data: data
+    method: 'post',
+    data
   })
 }
 
-
 // 定时任务立即执行一次
-export function runJob(jobId, jobGroup) {
+export function runJob(id, jobGroup) {
   const data = {
-    jobId,
+    id,
     jobGroup
   }
   return request({
     url: '/monitor/job/run',
-    method: 'put',
-    data: data
+    method: 'post',
+    data
   })
 }

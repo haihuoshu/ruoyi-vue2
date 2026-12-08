@@ -1,19 +1,27 @@
 import request from '@/utils/request'
 
-// 查询调度日志列表
-export function listJobLog(query) {
+// 分页查询调度日志列表
+export function pageJobLog(data) {
   return request({
-    url: '/monitor/jobLog/list',
-    method: 'get',
-    params: query
+    url: '/monitor/jobLog/page',
+    method: 'post',
+    data,
   })
 }
 
-// 删除调度日志
-export function delJobLog(jobLogId) {
+// 查询调度日志详细
+export function getJobLog(jobLogId) {
   return request({
-    url: '/monitor/jobLog/' + jobLogId,
-    method: 'delete'
+    url: '/monitor/jobLog/get/' + jobLogId,
+    method: 'post'
+  })
+}
+
+// 删除调度日志（jobLogIds 支持数组或逗号分隔字符串）
+export function deleteJobLog(jobLogIds) {
+  return request({
+    url: '/monitor/jobLog/delete/' + jobLogIds,
+    method: 'post'
   })
 }
 
@@ -21,6 +29,6 @@ export function delJobLog(jobLogId) {
 export function cleanJobLog() {
   return request({
     url: '/monitor/jobLog/clean',
-    method: 'delete'
+    method: 'post'
   })
 }

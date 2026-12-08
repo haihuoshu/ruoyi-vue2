@@ -8,7 +8,7 @@
           <div class="detail-card-title"><i class="el-icon-info"></i> 基本信息</div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">日志编号</span><span class="detail-value">{{ form.jobLogId }}</span></div>
+              <div class="detail-item"><span class="detail-label">日志编号</span><span class="detail-value">{{ form.id }}</span></div>
             </el-col>
             <el-col :span="12">
               <div class="detail-item">
@@ -79,7 +79,7 @@
           <div class="detail-card-title"><i class="el-icon-setting"></i> 任务配置</div>
           <el-row class="detail-row">
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">任务编号</span><span class="detail-value">{{ form.jobId }}</span></div>
+              <div class="detail-item"><span class="detail-label">任务编号</span><span class="detail-value">{{ form.id }}</span></div>
             </el-col>
             <el-col :span="12">
               <div class="detail-item"><span class="detail-label">任务名称</span><span class="detail-value">{{ form.jobName }}</span></div>
@@ -149,7 +149,7 @@
               <div class="detail-item"><span class="detail-label">创建人</span><span class="detail-value">{{ form.createBy || '-' }}</span></div>
             </el-col>
             <el-col :span="12">
-              <div class="detail-item"><span class="detail-label">创建时间</span><span class="detail-value">{{ form.createTime }}</span></div>
+              <div class="detail-item"><span class="detail-label">创建时间</span><span class="detail-value">{{ form.createdTime }}</span></div>
             </el-col>
           </el-row>
           <el-row class="detail-row">

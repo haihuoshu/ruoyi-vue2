@@ -103,7 +103,7 @@
 
     <el-table v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="日志编号" width="80" align="center" prop="jobLogId" />
+      <el-table-column label="日志编号" width="80" align="center" prop="id" />
       <el-table-column label="任务名称" align="center" prop="jobName" :show-overflow-tooltip="true" />
       <el-table-column label="任务组名" align="center" prop="jobGroup" :show-overflow-tooltip="true">
         <template slot-scope="scope">
@@ -138,7 +138,7 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
+      :page.sync="queryParams.pageNumber"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
@@ -148,8 +148,8 @@
 </template>
 
 <script>
-import { getJob} from "@/api/monitor/job"
-import { listJobLog, delJobLog, cleanJobLog } from "@/api/monitor/jobLog"
+import { getJob } from "@/api/monitor/job"
+import { cleanJobLog, deleteJobLog, getJobLog, pageJobLog } from "@/api/monitor/jobLog"
 import JobLogDetail from './detail'
 
 export default {
@@ -178,7 +178,7 @@ export default {
       form: {},
       // 查询参数
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
         jobName: undefined,
         jobGroup: undefined,
@@ -199,11 +199,20 @@ export default {
     }
   },
   methods: {
+    /** 构造查询参数（日期范围显式传 startDate/endDate，格式 yyyy-MM-dd） */
+    buildQuery() {
+      const query = { ...this.queryParams }
+      if (this.dateRange && this.dateRange.length === 2) {
+        query.startDate = this.dateRange[0]
+        query.endDate = this.dateRange[1]
+      }
+      return query
+    },
     /** 查询调度日志列表 */
     getList() {
       this.loading = true
-      listJobLog(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.jobLogList = response.rows
+      pageJobLog(this.buildQuery()).then(response => {
+        this.jobLogList = response.data
           this.total = response.total
           this.loading = false
         }
@@ -216,7 +225,7 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     /** 重置按钮操作 */
@@ -227,19 +236,21 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.jobLogId)
+      this.ids = selection.map(item => item.id)
       this.multiple = !selection.length
     },
     /** 详细按钮操作 */
     handleView(row) {
-      this.open = true
-      this.form = row
+      getJobLog(row.id).then(response => {
+        this.form = response.data
+        this.open = true
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {
       const jobLogIds = this.ids
       this.$modal.confirm('是否确认删除调度日志编号为"' + jobLogIds + '"的数据项？').then(function() {
-        return delJobLog(jobLogIds)
+        return deleteJobLog(jobLogIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
@@ -256,9 +267,10 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('/monitor/jobLog/export', {
-        ...this.queryParams
-      }, `log_${new Date().getTime()}.xlsx`)
+      this.download('/monitor/jobLog/export', this.buildQuery(), `log_${new Date().getTime()}.xlsx`, {
+        transformRequest: [(data) => JSON.stringify(data)],
+        headers: { 'Content-Type': 'application/json' }
+      })
     }
   }
 }

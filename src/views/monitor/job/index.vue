@@ -93,7 +93,7 @@
 
     <el-table v-loading="loading" :data="jobList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="任务编号" width="100" align="center" prop="jobId" />
+      <el-table-column label="任务编号" width="100" align="center" prop="id" />
       <el-table-column label="任务名称" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <a class="link-type" style="cursor:pointer" @click="handleView(scope.row)">{{ scope.row.jobName }}</a>
@@ -148,7 +148,7 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
+      :page.sync="queryParams.pageNumber"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
@@ -202,7 +202,7 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="24" v-if="form.jobId !== undefined">
+          <el-col :span="24" v-if="form.id !== undefined">
             <el-form-item label="状态">
               <el-radio-group v-model="form.status">
                 <el-radio
@@ -248,7 +248,7 @@
 </template>
 
 <script>
-import { listJob, getJob, delJob, addJob, updateJob, runJob, changeJobStatus } from "@/api/monitor/job"
+import { changeJobStatus, createJob, deleteJob, getJob, pageJob, runJob, updateJob } from "@/api/monitor/job"
 import JobDetail from './detail'
 import Crontab from '@/components/Crontab'
 
@@ -284,7 +284,7 @@ export default {
       expression: "",
       // 查询参数
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
         jobName: undefined,
         jobGroup: undefined,
@@ -313,8 +313,8 @@ export default {
     /** 查询定时任务列表 */
     getList() {
       this.loading = true
-      listJob(this.queryParams).then(response => {
-        this.jobList = response.rows
+      pageJob(this.queryParams).then(response => {
+        this.jobList = response.data
         this.total = response.total
         this.loading = false
       })
@@ -331,20 +331,20 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        jobId: undefined,
+        id: undefined,
         jobName: undefined,
         jobGroup: undefined,
         invokeTarget: undefined,
         cronExpression: undefined,
-        misfirePolicy: 1,
-        concurrent: 1,
+        misfirePolicy: "1",
+        concurrent: "1",
         status: "0"
       }
       this.resetForm("form")
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     /** 重置按钮操作 */
@@ -354,7 +354,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.jobId)
+      this.ids = selection.map(item => item.id)
       this.single = selection.length != 1
       this.multiple = !selection.length
     },
@@ -378,7 +378,7 @@ export default {
     handleStatusChange(row) {
       let text = row.status === "0" ? "启用" : "停用"
       this.$modal.confirm('确认要"' + text + '""' + row.jobName + '"任务吗？').then(function() {
-        return changeJobStatus(row.jobId, row.status)
+        return changeJobStatus(row.id, row.status)
       }).then(() => {
         this.$modal.msgSuccess(text + "成功")
       }).catch(function() {
@@ -388,14 +388,14 @@ export default {
     /* 立即执行一次 */
     handleRun(row) {
       this.$modal.confirm('确认要立即执行一次"' + row.jobName + '"任务吗？').then(function() {
-        return runJob(row.jobId, row.jobGroup)
+        return runJob(row.id, row.jobGroup)
       }).then(() => {
         this.$modal.msgSuccess("执行成功")
       }).catch(() => {})
     },
     /** 任务详细信息 */
     handleView(row) {
-      getJob(row.jobId).then(response => {
+      getJob(row.id).then(response => {
         this.form = response.data
         this.openView = true
       })
@@ -411,7 +411,7 @@ export default {
     },
     /** 任务日志列表查询 */
     handleJobLog(row) {
-      const jobId = row.jobId || 0
+      const jobId = row.id || 0
       this.$router.push('/monitor/job-log/index/' + jobId)
     },
     /** 新增按钮操作 */
@@ -423,7 +423,7 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset()
-      const jobId = row.jobId || this.ids
+      const jobId = row.id || this.ids
       getJob(jobId).then(response => {
         this.form = response.data
         this.open = true
@@ -434,14 +434,14 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.jobId != undefined) {
+          if (this.form.id != undefined) {
             updateJob(this.form).then(() => {
               this.$modal.msgSuccess("修改成功")
               this.open = false
               this.getList()
             })
           } else {
-            addJob(this.form).then(() => {
+            createJob(this.form).then(() => {
               this.$modal.msgSuccess("新增成功")
               this.open = false
               this.getList()
@@ -452,9 +452,9 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const jobIds = row.jobId || this.ids
+      const jobIds = row.id || this.ids
       this.$modal.confirm('是否确认删除定时任务编号为"' + jobIds + '"的数据项？').then(function() {
-        return delJob(jobIds)
+        return deleteJob(jobIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
@@ -464,7 +464,10 @@ export default {
     handleExport() {
       this.download('monitor/job/export', {
         ...this.queryParams
-      }, `job_${new Date().getTime()}.xlsx`)
+      }, `job_${new Date().getTime()}.xlsx`, {
+        transformRequest: [(data) => JSON.stringify(data)],
+        headers: { 'Content-Type': 'application/json' }
+      })
     }
   }
 }
