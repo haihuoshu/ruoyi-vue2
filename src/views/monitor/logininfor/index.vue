@@ -38,12 +38,11 @@
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          :default-time="['00:00:00', '23:59:59']"
           :editable="false"
         ></el-date-picker>
       </el-form-item>
@@ -101,7 +100,7 @@
 
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="访问编号" align="center" prop="infoId" />
+      <el-table-column label="访问编号" align="center" prop="id" />
       <el-table-column label="用户名称" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
       <el-table-column label="登录地址" align="center" prop="ipaddr" width="130" :show-overflow-tooltip="true" />
       <el-table-column label="登录地点" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
@@ -123,7 +122,7 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
+      :page.sync="queryParams.pageNumber"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
@@ -131,7 +130,7 @@
 </template>
 
 <script>
-import { list, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
+import { cleanLogininfor, deleteLogininfor, pageLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
 
 export default {
   name: "Logininfor",
@@ -160,7 +159,7 @@ export default {
       defaultSort: { prop: "loginTime", order: "descending" },
       // 查询参数
       queryParams: {
-        pageNum: 1,
+        pageNumber: 1,
         pageSize: 10,
         ipaddr: undefined,
         userName: undefined,
@@ -172,11 +171,20 @@ export default {
     this.getList()
   },
   methods: {
+    /** 构造查询参数（日期范围显式传 startDate/endDate，格式 yyyy-MM-dd） */
+    buildQuery() {
+      const query = { ...this.queryParams }
+      if (this.dateRange && this.dateRange.length === 2) {
+        query.startDate = this.dateRange[0]
+        query.endDate = this.dateRange[1]
+      }
+      return query
+    },
     /** 查询登录日志列表 */
     getList() {
       this.loading = true
-      list(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.list = response.rows
+      pageLogininfor(this.buildQuery()).then(response => {
+        this.list = response.data
           this.total = response.total
           this.loading = false
         }
@@ -184,19 +192,19 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
       this.dateRange = []
       this.resetForm("queryForm")
-      this.queryParams.pageNum = 1
+      this.queryParams.pageNumber = 1
       this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
     },
     /** 多选框选中数据 */
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.infoId)
+      this.ids = selection.map(item => item.id)
       this.single = selection.length!=1
       this.multiple = !selection.length
       this.selectName = selection.map(item => item.userName)
@@ -209,9 +217,9 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const infoIds = row.infoId || this.ids
+      const infoIds = row.id || this.ids
       this.$modal.confirm('是否确认删除访问编号为"' + infoIds + '"的数据项？').then(function() {
-        return delLogininfor(infoIds)
+        return deleteLogininfor(infoIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
@@ -237,9 +245,10 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('monitor/logininfor/export', {
-        ...this.queryParams
-      }, `logininfor_${new Date().getTime()}.xlsx`)
+      this.download('monitor/logininfor/export', this.buildQuery(), `logininfor_${new Date().getTime()}.xlsx`, {
+        transformRequest: [(data) => JSON.stringify(data)],
+        headers: { 'Content-Type': 'application/json' }
+      })
     }
   }
 }

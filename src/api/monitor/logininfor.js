@@ -1,19 +1,19 @@
 import request from '@/utils/request'
 
-// 查询登录日志列表
-export function list(query) {
+// 分页查询登录日志列表
+export function pageLogininfor(data) {
   return request({
-    url: '/monitor/logininfor/list',
-    method: 'get',
-    params: query
+    url: '/monitor/logininfor/page',
+    method: 'post',
+    data,
   })
 }
 
-// 删除登录日志
-export function delLogininfor(infoId) {
+// 删除登录日志（infoIds 支持数组或逗号分隔字符串）
+export function deleteLogininfor(infoIds) {
   return request({
-    url: '/monitor/logininfor/' + infoId,
-    method: 'delete'
+    url: '/monitor/logininfor/delete/' + infoIds,
+    method: 'post'
   })
 }
 
@@ -21,7 +21,7 @@ export function delLogininfor(infoId) {
 export function unlockLogininfor(userName) {
   return request({
     url: '/monitor/logininfor/unlock/' + userName,
-    method: 'get'
+    method: 'post'
   })
 }
 
@@ -29,6 +29,6 @@ export function unlockLogininfor(userName) {
 export function cleanLogininfor() {
   return request({
     url: '/monitor/logininfor/clean',
-    method: 'delete'
+    method: 'post'
   })
 }
