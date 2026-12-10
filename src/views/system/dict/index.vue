@@ -10,10 +10,10 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="字典类型" prop="dictType">
+      <el-form-item label="字典类别" prop="dictCategory">
         <el-input
-          v-model="queryParams.dictType"
-          placeholder="请输入字典类型"
+          v-model="queryParams.dictCategory"
+          placeholder="请输入字典类别"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
@@ -60,7 +60,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:dict:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -71,7 +72,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:dict:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -82,7 +84,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:dict:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -92,7 +95,8 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['system:dict:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -102,23 +106,24 @@
           size="mini"
           @click="handleRefreshCache"
           v-hasPermi="['system:dict:remove']"
-        >刷新缓存</el-button>
+        >刷新缓存
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="typeList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="categoryList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="字典编号" align="center" prop="id" />
       <el-table-column label="字典名称" align="center" prop="dictName" :show-overflow-tooltip="true" />
-      <el-table-column label="字典类型" align="center" :show-overflow-tooltip="true">
+      <el-table-column label="字典类别" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.dictType }}</a>
+          <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.dictCategory }}</a>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
@@ -135,21 +140,24 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:dict:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-s-operation"
             @click="handleDataList(scope.row)"
             v-hasPermi="['system:dict:edit']"
-          >列表</el-button>
+          >列表
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:dict:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -168,13 +176,13 @@
         <el-form-item label="字典名称" prop="dictName">
           <el-input v-model="form.dictName" placeholder="请输入字典名称" />
         </el-form-item>
-        <el-form-item prop="dictType">
-          <el-input v-model="form.dictType" placeholder="请输入字典类型" maxlength="100" />
+        <el-form-item prop="dictCategory">
+          <el-input v-model="form.dictCategory" placeholder="请输入字典类别" maxlength="100" />
           <span slot="label">
             <el-tooltip content="数据存储中的Key值，如：sys_user_sex" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
-            字典类型
+            字典类别
           </span>
         </el-form-item>
         <el-form-item label="状态" prop="status">
@@ -183,7 +191,8 @@
               v-for="dict in dict.type.sys_normal_disable"
               :key="dict.value"
               :label="dict.value"
-            >{{dict.label}}</el-radio>
+            >{{ dict.label }}
+            </el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
@@ -222,8 +231,8 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 字典表格数据
-      typeList: [],
+      // 字典类别表格数据
+      categoryList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -240,7 +249,7 @@ export default {
         pageSize: 10,
         parentId: 0,
         dictName: undefined,
-        dictType: undefined,
+        dictCategory: undefined,
         status: undefined
       },
       // 表单参数
@@ -250,8 +259,8 @@ export default {
         dictName: [
           { required: true, message: "字典名称不能为空", trigger: "blur" }
         ],
-        dictType: [
-          { required: true, message: "字典类型不能为空", trigger: "blur" }
+        dictCategory: [
+          { required: true, message: "字典类别不能为空", trigger: "blur" }
         ]
       }
     }
@@ -269,11 +278,11 @@ export default {
       }
       return query
     },
-    /** 查询字典类型列表 */
+    /** 查询字典类别列表 */
     getList() {
       this.loading = true
       pageDict(this.buildQuery()).then(response => {
-        this.typeList = response.data
+        this.categoryList = response.data
           this.total = response.total
           this.loading = false
         }
@@ -290,7 +299,7 @@ export default {
         id: undefined,
         parentId: 0,
         dictName: undefined,
-        dictType: undefined,
+        dictCategory: undefined,
         status: "0",
         remark: undefined
       }
@@ -311,7 +320,7 @@ export default {
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "添加字典类型"
+      this.title = "添加字典类别"
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
@@ -335,7 +344,7 @@ export default {
       getDict(dictId).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "修改字典类型"
+        this.title = "修改字典类别"
       })
     },
     /** 提交按钮 */
@@ -361,12 +370,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const dictIds = row.id || this.ids
-      this.$modal.confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？').then(function () {
         return deleteDict(dictIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
+      }).catch(() => {
+      })
     },
     /** 导出按钮操作 */
     handleExport() {

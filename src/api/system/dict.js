@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 分页查询字典列表（parentId 为空或0查类型节点，否则查该类型下的数据节点）
+// 分页查询字典列表（parentId 为空或0查类别节点，否则查该类别下的数据节点）
 export function pageDict(data) {
   return request({
     url: '/system/dict/page',
@@ -17,15 +17,15 @@ export function getDict(dictId) {
   })
 }
 
-// 根据字典类型查询字典数据信息
-export function getDicts(dictType) {
+// 根据字典类别查询字典数据信息
+export function getDicts(dictCategory) {
   return request({
-    url: '/system/dict/data/' + dictType,
+    url: '/system/dict/data/' + dictCategory,
     method: 'post'
   })
 }
 
-// 获取字典类型选择框列表
+// 获取字典类别选择框列表
 export function optionselect() {
   return request({
     url: '/system/dict/optionselect',

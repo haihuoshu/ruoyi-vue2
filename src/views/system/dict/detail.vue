@@ -73,7 +73,7 @@ export default {
   },
   computed: {
     drawerTitle() {
-      return this.row.dictName + '　' + (this.row.dictType || '')
+      return this.row.dictName + '　' + (this.row.dictCategory || '')
     },
     normalCount() {
       return this.dataList.filter(r => r.status === '0').length
@@ -100,7 +100,7 @@ export default {
       if (!this.row || !this.row.id) return
       this.loading = true
       this.dataList = []
-      // 按类型节点ID查询其下字典数据节点
+      // 按类别节点ID查询其下字典数据节点
       pageDict({ parentId: this.row.id, pageSize: 100, pageNumber: 1 }).then(response => {
         this.dataList = response.data || []
       }).catch(() => {}).finally(() => {

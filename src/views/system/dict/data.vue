@@ -4,7 +4,7 @@
       <el-form-item label="字典名称" prop="parentId">
         <el-select v-model="queryParams.parentId">
           <el-option
-            v-for="item in typeOptions"
+            v-for="item in categoryOptions"
             :key="item.id"
             :label="item.dictName"
             :value="item.id"
@@ -133,8 +133,8 @@
     <!-- 添加或修改参数配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="字典类型">
-          <el-input v-model="form.dictType" :disabled="true" />
+        <el-form-item label="字典类别">
+          <el-input v-model="form.dictCategory" :disabled="true" />
         </el-form-item>
         <el-form-item label="数据标签" prop="dictLabel">
           <el-input v-model="form.dictLabel" placeholder="请输入数据标签" />
@@ -201,9 +201,9 @@ export default {
       total: 0,
       // 字典表格数据
       dataList: [],
-      // 默认字典类型
-      defaultDictType: "",
-      // 默认字典类型节点ID
+      // 默认字典类别
+      defaultDictCategory: "",
+      // 默认字典类别节点ID
       defaultParentId: undefined,
       // 弹出层标题
       title: "",
@@ -236,8 +236,8 @@ export default {
           label: "危险"
         }
       ],
-      // 类型数据字典
-      typeOptions: [],
+      // 类别数据字典
+      categoryOptions: [],
       // 查询参数
       queryParams: {
         pageNumber: 1,
@@ -263,31 +263,31 @@ export default {
     }
   },
   computed: {
-    // 当前选中类型节点的字典类型（用于表单展示与缓存清理）
-    currentDictType() {
-      const node = this.typeOptions.find(item => item.id === this.queryParams.parentId)
-      return node ? node.dictType : this.defaultDictType
+    // 当前选中类别节点的字典类别（用于表单展示与缓存清理）
+    currentDictCategory() {
+      const node = this.categoryOptions.find(item => item.id === this.queryParams.parentId)
+      return node ? node.dictCategory : this.defaultDictCategory
     }
   },
   created() {
-    const dictId = this.$route.params && this.$route.params.dictId
-    this.getType(dictId)
-    this.getTypeList()
+    const dictCategoryId = this.$route.params && this.$route.params.dictCategoryId
+    this.getCategory(dictCategoryId)
+    this.getCategoryList()
   },
   methods: {
-    /** 查询字典类型详细 */
-    getType(dictId) {
-      getDict(dictId).then(response => {
+    /** 查询字典类别详细 */
+    getCategory(dictCategoryId) {
+      getDict(dictCategoryId).then(response => {
         this.queryParams.parentId = response.data.id
         this.defaultParentId = response.data.id
-        this.defaultDictType = response.data.dictType
+        this.defaultDictCategory = response.data.dictCategory
         this.getList()
       })
     },
-    /** 查询字典类型列表 */
-    getTypeList() {
+    /** 查询字典类别列表 */
+    getCategoryList() {
       getDictOptionselect().then(response => {
-        this.typeOptions = response.data
+        this.categoryOptions = response.data
       })
     },
     /** 查询字典数据列表 */
@@ -309,7 +309,7 @@ export default {
       this.form = {
         id: undefined,
         parentId: undefined,
-        dictType: undefined,
+        dictCategory: undefined,
         dictLabel: undefined,
         dictValue: undefined,
         cssClass: undefined,
@@ -342,7 +342,7 @@ export default {
       this.open = true
       this.title = "添加字典数据"
       this.form.parentId = this.queryParams.parentId
-      this.form.dictType = this.currentDictType
+      this.form.dictCategory = this.currentDictCategory
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
@@ -366,14 +366,14 @@ export default {
         if (valid) {
           if (this.form.id != undefined) {
             updateDict(this.form).then(() => {
-              this.$store.dispatch('dict/removeDict', this.currentDictType)
+              this.$store.dispatch('dict/removeDict', this.currentDictCategory)
               this.$modal.msgSuccess("修改成功")
               this.open = false
               this.getList()
             })
           } else {
             createDict(this.form).then(() => {
-              this.$store.dispatch('dict/removeDict', this.currentDictType)
+              this.$store.dispatch('dict/removeDict', this.currentDictCategory)
               this.$modal.msgSuccess("新增成功")
               this.open = false
               this.getList()
@@ -390,7 +390,7 @@ export default {
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
-        this.$store.dispatch('dict/removeDict', this.currentDictType)
+        this.$store.dispatch('dict/removeDict', this.currentDictCategory)
       }).catch(() => {})
     }
   }
