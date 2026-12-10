@@ -9,6 +9,24 @@ export function pageDict(data) {
   })
 }
 
+// 分页查询字典类别列表（dict_category = 'dict_category' 的类别节点）
+export function pageDictCategory(query) {
+  return request({
+    url: '/system/dict/category/page',
+    method: 'get',
+    params: query,
+  })
+}
+
+// 分页查询字典数据列表（dict_category != 'dict_category' 的数据节点）
+export function pageDictData(query) {
+  return request({
+    url: '/system/dict/page',
+    method: 'get',
+    params: query,
+  })
+}
+
 // 查询字典详细
 export function getDict(dictId) {
   return request({
