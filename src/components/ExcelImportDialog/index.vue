@@ -104,7 +104,8 @@ export default {
       if (this.$refs.uploadRef) {
         this.$refs.uploadRef.clearFiles()
       }
-      this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + (response.msg || response.data) + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
+      // 新响应体将导入结果放在 data（R.ok(message)），message 仅为"操作成功"，故优先读取 data
+      this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + (response.data || response.message) + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
       this.$emit('success')
     },
     // 提交上传

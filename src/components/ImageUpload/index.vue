@@ -39,7 +39,7 @@
       <img
         :src="dialogImageUrl"
         style="display: block; max-width: 100%; margin: 0 auto"
-      />
+        alt="" />
     </el-dialog>
   </div>
 </template>
@@ -123,26 +123,7 @@ export default {
   },
   watch: {
     value: {
-      handler(val) {
-        if (val) {
-          // 首先将值转为数组
-          const list = Array.isArray(val) ? val : this.value.split(',')
-          // 然后将数组转为对象数组
-          this.fileList = list.map(item => {
-            if (typeof item === "string") {
-              if (item.indexOf(this.baseUrl) === -1 && !isExternal(item)) {
-                  item = { name: this.baseUrl + item, url: this.baseUrl + item }
-              } else {
-                  item = { name: item, url: item }
-              }
-            }
-            return item
-          })
-        } else {
-          this.fileList = []
-          return []
-        }
-      },
+      handler: 'handleValueChange',
       deep: true,
       immediate: true
     }
@@ -154,6 +135,27 @@ export default {
     },
   },
   methods: {
+    // 监听 value 变化，同步文件列表
+    handleValueChange(val) {
+      if (val) {
+        // 首先将值转为数组
+        const list = Array.isArray(val) ? val : this.value.split(',')
+        // 然后将数组转为对象数组
+        this.fileList = list.map(item => {
+          if (typeof item === "string") {
+            if (item.indexOf(this.baseUrl) === -1 && !isExternal(item)) {
+              item = { name: this.baseUrl + item, url: this.baseUrl + item }
+            } else {
+              item = { name: item, url: item }
+            }
+          }
+          return item
+        })
+      } else {
+        this.fileList = []
+        return []
+      }
+    },
     // 上传前loading加载
     handleBeforeUpload(file) {
       let isImg = false
@@ -164,8 +166,8 @@ export default {
         }
         isImg = this.fileType.some(type => {
           if (file.type.indexOf(type) > -1) return true
-          if (fileExtension && fileExtension.indexOf(type) > -1) return true
-          return false
+          return !!(fileExtension && fileExtension.indexOf(type) > -1);
+
         })
       } else {
         isImg = file.type.indexOf("image") > -1
@@ -201,7 +203,7 @@ export default {
       } else {
         this.number--
         this.$modal.closeLoading()
-        this.$modal.msgError(res.msg)
+        this.$modal.msgError(res.message)
         this.$refs.imageUpload.handleRemove(file)
         this.uploadedSuccessfully()
       }
@@ -256,7 +258,7 @@ export default {
 
 ::v-deep .el-upload-list--picture-card.is-disabled + .el-upload--picture-card {
   display: none !important;
-} 
+}
 
 // 去掉动画效果
 ::v-deep .el-list-enter-active,

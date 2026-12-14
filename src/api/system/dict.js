@@ -1,11 +1,11 @@
 import request from '@/utils/request'
 
-// 分页查询字典列表（parentId 为空或0查类别节点，否则查该类别下的数据节点）
-export function pageDict(data) {
+// 分页查询字典数据列表（GET，仅数据节点；支持 parentId 过滤，供 data.vue/detail.vue 兼容使用）
+export function pageDict(query) {
   return request({
     url: '/system/dict/page',
-    method: 'post',
-    data,
+    method: 'get',
+    params: query,
   })
 }
 

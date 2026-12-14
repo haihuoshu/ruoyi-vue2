@@ -182,7 +182,7 @@ export default {
       this.$modal.msgError(`上传文件数量不能超过 ${this.limit} 个!`)
     },
     // 上传失败
-    handleUploadError(err) {
+    handleUploadError() {
       this.$modal.msgError("上传文件失败，请重试")
       this.$modal.closeLoading()
     },
@@ -194,7 +194,7 @@ export default {
       } else {
         this.number--
         this.$modal.closeLoading()
-        this.$modal.msgError(res.msg)
+        this.$modal.msgError(res.message)
         this.$refs.fileUpload.handleRemove(file)
         this.uploadedSuccessfully()
       }
