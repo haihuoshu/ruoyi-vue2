@@ -1,13 +1,13 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="字典名称" prop="parentId">
-        <el-select v-model="queryParams.parentId">
+      <el-form-item label="字典类别" prop="dictCategory">
+        <el-select v-model="queryParams.dictCategory" @change="handleQuery">
           <el-option
             v-for="item in categoryOptions"
             :key="item.id"
-            :label="item.dictName"
-            :value="item.id"
+            :label="item.dictLabel"
+            :value="item.dictValue"
           />
         </el-select>
       </el-form-item>
@@ -134,7 +134,7 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="字典类别">
-          <el-input v-model="form.dictCategory" :disabled="true" />
+          <el-input :value="form.dictCategory || currentDictCategory" :disabled="true" />
         </el-form-item>
         <el-form-item label="数据标签" prop="dictLabel">
           <el-input v-model="form.dictLabel" placeholder="请输入数据标签" />
@@ -201,10 +201,8 @@ export default {
       total: 0,
       // 字典表格数据
       dataList: [],
-      // 默认字典类别
+      // 默认字典类别编码
       defaultDictCategory: "",
-      // 默认字典类别节点ID
-      defaultParentId: undefined,
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -242,7 +240,7 @@ export default {
       queryParams: {
         pageNumber: 1,
         pageSize: 10,
-        parentId: undefined,
+        dictCategory: undefined,
         dictLabel: undefined,
         status: undefined
       },
@@ -263,10 +261,9 @@ export default {
     }
   },
   computed: {
-    // 当前选中类别节点的字典类别（用于表单展示与缓存清理）
+    // 当前选中类别的类别编码（用于表单展示与缓存清理）
     currentDictCategory() {
-      const node = this.categoryOptions.find(item => item.id === this.queryParams.parentId)
-      return node ? node.dictCategory : this.defaultDictCategory
+      return this.queryParams.dictCategory || this.defaultDictCategory
     }
   },
   created() {
@@ -278,9 +275,8 @@ export default {
     /** 查询字典类别详细 */
     getCategory(dictCategoryId) {
       getDict(dictCategoryId).then(response => {
-        this.queryParams.parentId = response.data.id
-        this.defaultParentId = response.data.id
-        this.defaultDictCategory = response.data.dictCategory
+        this.queryParams.dictCategory = response.data.dictValue
+        this.defaultDictCategory = response.data.dictValue
         this.getList()
       })
     },
@@ -308,7 +304,6 @@ export default {
     reset() {
       this.form = {
         id: undefined,
-        parentId: undefined,
         dictCategory: undefined,
         dictLabel: undefined,
         dictValue: undefined,
@@ -333,7 +328,7 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm")
-      this.queryParams.parentId = this.defaultParentId
+      this.queryParams.dictCategory = this.defaultDictCategory
       this.handleQuery()
     },
     /** 新增按钮操作 */
@@ -341,7 +336,6 @@ export default {
       this.reset()
       this.open = true
       this.title = "添加字典数据"
-      this.form.parentId = this.queryParams.parentId
       this.form.dictCategory = this.currentDictCategory
     },
     // 多选框选中数据

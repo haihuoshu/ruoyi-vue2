@@ -268,16 +268,16 @@
     <!-- 添加或修改字典类别对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="字典名称" prop="dictName">
-          <el-input v-model="form.dictName" placeholder="请输入字典名称" />
+        <el-form-item label="类别名称" prop="dictLabel">
+          <el-input v-model="form.dictLabel" placeholder="请输入类别名称" />
         </el-form-item>
-        <el-form-item prop="dictCategory">
-          <el-input v-model="form.dictCategory" placeholder="请输入字典类别" maxlength="100" />
+        <el-form-item prop="dictValue">
+          <el-input v-model="form.dictValue" placeholder="请输入类别编码" maxlength="100" />
           <span slot="label">
             <el-tooltip content="数据存储中的Key值，如：sys_user_sex" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
-            字典类别
+            类别编码
           </span>
         </el-form-item>
         <el-form-item label="状态" prop="status">
@@ -359,11 +359,11 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        dictName: [
-          { required: true, message: "字典名称不能为空", trigger: "blur" }
+        dictLabel: [
+          { required: true, message: "类别名称不能为空", trigger: "blur" }
         ],
-        dictCategory: [
-          { required: true, message: "字典类别不能为空", trigger: "blur" }
+        dictValue: [
+          { required: true, message: "类别编码不能为空", trigger: "blur" }
         ]
       }
     }
@@ -430,9 +430,8 @@ export default {
     reset() {
       this.form = {
         id: undefined,
-        parentId: 0,
-        dictName: undefined,
-        dictCategory: undefined,
+        dictLabel: undefined,
+        dictValue: undefined,
         status: "0",
         remark: undefined
       }

@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 分页查询字典数据列表（GET，仅数据节点；支持 parentId 过滤，供 data.vue/detail.vue 兼容使用）
+// 分页查询字典数据列表（GET，仅数据节点；支持 dictCategory 过滤，供 data.vue/detail.vue 使用）
 export function pageDict(query) {
   return request({
     url: '/system/dict/page',
