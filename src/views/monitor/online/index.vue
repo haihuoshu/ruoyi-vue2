@@ -23,11 +23,27 @@
       </el-form-item>
 
     </el-form>
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="el-icon-delete"
+          size="mini"
+          :disabled="multiple"
+          @click="handleBatchLogout"
+          v-hasPermi="['monitor:online:batchLogout']"
+        >批量强退
+        </el-button>
+      </el-col>
+    </el-row>
     <el-table
       v-loading="loading"
       :data="list.slice((pageNum-1)*pageSize,pageNum*pageSize)"
       style="width: 100%;"
+      @selection-change="handleSelectionChange"
     >
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="序号" type="index" align="center">
         <template slot-scope="scope">
           <span>{{(pageNum - 1) * pageSize + scope.$index + 1}}</span>
@@ -63,7 +79,7 @@
 </template>
 
 <script>
-import { forceLogout, list } from "@/api/monitor/online"
+import { batchLogout, forceLogout, list } from "@/api/monitor/online"
 
 export default {
   name: "Online",
@@ -75,6 +91,10 @@ export default {
       total: 0,
       // 表格数据
       list: [],
+      // 选中会话编号集合
+      ids: [],
+      // 非多个禁用
+      multiple: true,
       pageNum: 1,
       pageSize: 10,
       // 查询参数
@@ -115,6 +135,27 @@ export default {
         this.getList()
         this.$modal.msgSuccess("强退成功")
       }).catch(() => {})
+    },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.tokenId)
+      this.multiple = !selection.length
+    },
+    /** 批量强退按钮操作 */
+    handleBatchLogout() {
+      const tokenIds = this.ids.slice()
+      if (tokenIds.length === 0) {
+        return
+      }
+      this.$modal.confirm('是否确认强退选中的 ' + tokenIds.length + ' 个用户？').then(function () {
+        return batchLogout(tokenIds)
+      }).then(() => {
+        this.ids = []
+        this.multiple = true
+        this.getList()
+        this.$modal.msgSuccess("强退成功")
+      }).catch(() => {
+      })
     }
   }
 }
