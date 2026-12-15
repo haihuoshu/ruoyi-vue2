@@ -355,13 +355,11 @@ export default {
     },
     /** 保存排序 */
     handleSaveSort() {
-      const changedids = []
-      const changedOrderNums = []
+      const items = []
       const collectChanged = (list) => {
         list.forEach(item => {
           if (String(this.originalOrders[item.id]) !== String(item.orderNum)) {
-            changedids.push(item.id)
-            changedOrderNums.push(item.orderNum)
+            items.push({ id: item.id, orderNum: item.orderNum })
           }
           if (item.children && item.children.length) {
             collectChanged(item.children)
@@ -369,11 +367,11 @@ export default {
         })
       }
       collectChanged(this.deptList)
-      if (changedids.length === 0) {
+      if (items.length === 0) {
         this.$modal.msgWarning("未检测到排序修改")
         return
       }
-      updateDeptSort({ ids: changedids.join(","), orderNums: changedOrderNums.join(",") }).then(() => {
+      updateDeptSort({ items }).then(() => {
         this.$modal.msgSuccess("排序保存成功")
         this.recordOriginalOrders(this.deptList)
       })
