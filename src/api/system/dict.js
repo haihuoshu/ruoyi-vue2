@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 分页查询字典数据列表（GET，仅数据节点；支持 dictCategory 过滤，供 data.vue/detail.vue 使用）
+// 分页查询字典数据列表（GET，仅数据节点；支持 dictCategory 过滤，供 index.vue/data.vue/detail.vue 使用）
 export function pageDict(query) {
   return request({
     url: '/system/dict/page',
@@ -13,15 +13,6 @@ export function pageDict(query) {
 export function pageDictCategory(query) {
   return request({
     url: '/system/dict/category/page',
-    method: 'get',
-    params: query,
-  })
-}
-
-// 分页查询字典数据列表（dict_category != 'dict_category' 的数据节点）
-export function pageDictData(query) {
-  return request({
-    url: '/system/dict/page',
     method: 'get',
     params: query,
   })

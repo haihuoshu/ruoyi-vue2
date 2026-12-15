@@ -153,7 +153,7 @@
                   type="text"
                   icon="el-icon-s-operation"
                   @click="handleDataList(scope.row)"
-                  v-hasPermi="['system:dict:edit']"
+                  v-hasPermi="['system:dict:list']"
                 >列表
                 </el-button>
                 <el-button
@@ -306,7 +306,7 @@
 
 <script>
 import DictDataDrawer from './detail'
-import { createDict, deleteDict, getDict, pageDictCategory, pageDictData, refreshCache, updateDict } from "@/api/system/dict"
+import { createDict, deleteDict, getDict, pageDict, pageDictCategory, refreshCache, updateDict } from "@/api/system/dict"
 
 export default {
   name: "Dict",
@@ -394,7 +394,7 @@ export default {
     /** 查询字典数据列表 */
     getDataList() {
       this.dataLoading = true
-      pageDictData(this.dataQueryParams).then(response => {
+      pageDict(this.dataQueryParams).then(response => {
         this.dataList = response.data || []
         this.dataTotal = response.total
         this.dataLoading = false

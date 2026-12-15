@@ -52,6 +52,7 @@
                   type="text"
                   icon="el-icon-delete"
                   @click="handleClearCacheName(scope.row)"
+                  v-hasPermi="['monitor:cache:list']"
                 ></el-button>
               </template>
             </el-table-column>
@@ -102,6 +103,7 @@
                   type="text"
                   icon="el-icon-delete"
                   @click="handleClearCacheKey(scope.row)"
+                  v-hasPermi="['monitor:cache:list']"
                 ></el-button>
               </template>
             </el-table-column>
@@ -118,6 +120,7 @@
               type="text"
               icon="el-icon-refresh-right"
               @click="handleClearCacheAll()"
+              v-hasPermi="['monitor:cache:list']"
               >清理全部</el-button
             >
           </div>
@@ -152,7 +155,7 @@
 </template>
 
 <script>
-import { listCacheName, listCacheKey, getCacheValue, clearCacheName, clearCacheKey, clearCacheAll } from "@/api/monitor/cache"
+import { clearCacheAll, clearCacheKey, clearCacheName, getCacheValue, listCacheKey, listCacheName } from "@/api/monitor/cache"
 
 export default {
   name: "CacheList",
@@ -186,7 +189,7 @@ export default {
     },
     /** 清理指定名称缓存 */
     handleClearCacheName(row) {
-      clearCacheName(row.cacheName).then(response => {
+      clearCacheName(row.cacheName).then(() => {
         this.$modal.msgSuccess("清理缓存名称[" + row.cacheName + "]成功")
         this.getCacheKeys()
       })
@@ -211,7 +214,7 @@ export default {
     },
     /** 清理指定键名缓存 */
     handleClearCacheKey(cacheKey) {
-      clearCacheKey(cacheKey).then(response => {
+      clearCacheKey(cacheKey).then(() => {
         this.$modal.msgSuccess("清理缓存键名[" + cacheKey + "]成功")
         this.getCacheKeys()
       })
@@ -232,7 +235,7 @@ export default {
     },
     /** 清理全部缓存 */
     handleClearCacheAll() {
-      clearCacheAll().then(response => {
+      clearCacheAll().then(() => {
         this.$modal.msgSuccess("清理全部缓存成功")
       })
     }

@@ -143,8 +143,8 @@ export default {
   props: ["expression", "hideComponent"],
   methods: {
     shouldHide(key) {
-      if (this.hideComponent && this.hideComponent.includes(key)) return false
-      return true
+      return !(this.hideComponent && this.hideComponent.includes(key));
+
     },
     resolveExp() {
       // 反解析 表达式
@@ -173,16 +173,10 @@ export default {
         this.clearCron()
       }
     },
-    // tab切换值
-    tabCheck(index) {
-      this.tabActive = index
-    },
     // 由子组件触发，更改表达式组成的字段值
     updateCrontabValue(name, value, from) {
-      "updateCrontabValue", name, value, from
       this.crontabValueObj[name] = value
       if (from && from !== name) {
-        console.log(`来自组件 ${from} 改变了 ${name} ${value}`)
         this.changeRadio(name, value)
       }
     },
@@ -331,8 +325,7 @@ export default {
   computed: {
     crontabValueString: function() {
       let obj = this.crontabValueObj
-      let str =
-        obj.second +
+      return obj.second +
         " " +
         obj.min +
         " " +
@@ -344,7 +337,6 @@ export default {
         " " +
         obj.week +
         (obj.year == "" ? "" : " " + obj.year)
-      return str
     },
   },
   components: {
@@ -381,12 +373,7 @@ export default {
   font-size: 12px;
   overflow: hidden;
 }
-.popup-title {
-  overflow: hidden;
-  line-height: 34px;
-  padding-top: 6px;
-  background: #f2f2f2;
-}
+
 .popup-result {
   box-sizing: border-box;
   line-height: 24px;
@@ -414,17 +401,11 @@ export default {
 .popup-result table span {
   display: block;
   width: 100%;
-  font-family: arial;
+  font-family: arial, serif;
   line-height: 30px;
   height: 30px;
   white-space: nowrap;
   overflow: hidden;
   border: 1px solid #e8e8e8;
-}
-.popup-result-scroll {
-  font-size: 12px;
-  line-height: 24px;
-  height: 10em;
-  overflow-y: auto;
 }
 </style>

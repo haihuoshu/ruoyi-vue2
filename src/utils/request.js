@@ -68,20 +68,21 @@ service.interceptors.request.use(config => {
   }
   return config
 }, error => {
-  console.log(error)
-  Promise.reject(error)
+  return Promise.reject(error)
 })
 
 // 响应拦截器
 service.interceptors.response.use(res => {
-  // 未设置状态码则默认成功状态
-  const code = res.data.code || 200
-    // 获取错误信息（后端 R 仅输出 message）
-    const msg = errorCode[code] || res.data.message || errorCode['default']
   // 二进制数据则直接返回
-  if (res.request.responseType === 'blob' || res.request.responseType === 'arraybuffer') {
+    if (res.request && (res.request.responseType === 'blob' || res.request.responseType === 'arraybuffer')) {
     return res.data
   }
+    const data = res.data || {}
+    // 未设置状态码则默认成功状态
+    const code = data.code === undefined || data.code === null ? 200 : data.code
+    // 获取错误信息：优先使用后端 message（后端 R 仅输出 message），无有效字符串时回退状态码映射
+    const backendMessage = typeof data.message === 'string' ? data.message.trim() : ''
+    const msg = backendMessage || errorCode[code] || errorCode['default']
   if (code === 401) {
     if (!isRelogin.show) {
       isRelogin.show = true
@@ -109,14 +110,15 @@ service.interceptors.response.use(res => {
   }
 },
 error => {
-  console.log('err' + error)
-  let { message } = error
-  if (message == "Network Error") {
+  let message = error && typeof error.message === 'string' ? error.message : ''
+  if (message === "Network Error") {
     message = "后端接口连接异常"
   } else if (message.includes("timeout")) {
     message = "系统接口请求超时"
   } else if (message.includes("Request failed with status code")) {
     message = "系统接口" + message.slice(-3) + "异常"
+  } else if (!message) {
+    message = "系统接口异常"
   }
   Message({ message: message, type: 'error', duration: 5 * 1000 })
   return Promise.reject(error)
@@ -139,7 +141,8 @@ export function download(url, params, filename, config) {
     } else {
       const resText = await data.text()
       const rspObj = JSON.parse(resText)
-      const errMsg = errorCode[rspObj.code] || rspObj.message || errorCode['default']
+      const rspMessage = typeof rspObj.message === 'string' ? rspObj.message.trim() : ''
+      const errMsg = rspMessage || errorCode[rspObj.code] || errorCode['default']
       Message.error(errMsg)
     }
     downloadLoadingInstance.close()
